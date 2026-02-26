@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUNACITY | Management Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Login Wall -->
+    <div id="login-wall">
+        <h1 style="letter-spacing: 10px; margin-bottom: 2rem;">LUNACITY ADMIN</h1>
+        <div style="background: #111; padding: 3rem; border: 1px solid #333; width: 350px;">
+            <input type="password" id="admin-pass" placeholder="Password"
+                style="width: 100%; padding: 1rem; background: transparent; border: 1px solid #333; color: white; margin-bottom: 1.5rem;">
+            <button id="admin-login-btn"
+                style="width: 100%; padding: 1rem; background: white; color: black; border: none; cursor: pointer; font-weight: 700;">ACCEDER</button>
+            <p id="login-error" style="color: red; font-size: 0.8rem; margin-top: 1rem; display: none;">Contraseña
+                incorrecta.</p>
+        </div>
+        <a href="../index.html" style="margin-top: 2rem; color: #555; text-decoration: none;">Volver a la tienda</a>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>LUNACITY</h2>
+        <nav>
+            <div class="nav-item active" data-tab="dashboard">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </div>
+            <div class="nav-item" data-tab="products">
+                <i class="fa-solid fa-box"></i> Productos
+            </div>
+            <div class="nav-item" data-tab="orders">
+                <i class="fa-solid fa-truck"></i> Pedidos
+            </div>
+            <div class="nav-item" data-tab="newsletter">
+                <i class="fa-solid fa-envelope"></i> Newsletter
+            </div>
+        </nav>
+        <div style="position: absolute; bottom: 2rem; width: calc(100% - 4rem);">
+            <button id="logout-btn" class="btn-admin" style="width: 100%;">Cerrar Sesión</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Dashboard Tab -->
+        <section id="tab-dashboard">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+                <h1>Vista General</h1>
+                <button id="export-excel" class="btn-admin btn-primary-admin"><i class="fa-solid fa-file-excel"></i>
+                    Descargar Reporte</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>INGRESOS TOTALES</h3>
+                    <div class="value" id="stat-revenue">$0.00</div>
+                    <div style="color: #4ade80; font-size: 0.8rem; margin-top: 5px;">+18.5% <i
+                            class="fa-solid fa-arrow-up"></i></div>
+                </div>
+                <div class="stat-card">
+                    <h3>PEDIDOS TOTALES</h3>
+                    <div class="value" id="stat-orders">0</div>
+                    <div style="color: #4ade80; font-size: 0.8rem; margin-top: 5px;">+12.2% <i
+                            class="fa-solid fa-arrow-up"></i></div>
+                </div>
+                <div class="stat-card">
+                    <h3>VISITAS (SIM)</h3>
+                    <div class="value" id="stat-visits">2,842</div>
+                    <div style="color: #fbbf24; font-size: 0.8rem; margin-top: 5px;">+5.1% <i
+                            class="fa-solid fa-arrow-up"></i></div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Products Tab -->
+        <section id="tab-products" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+                <h1>Inventario</h1>
+                <button id="add-product-btn" class="btn-admin btn-primary-admin"><i class="fa-solid fa-plus"></i> Nuevo
+                    Producto</button>
+            </div>
+            <table id="products-table">
+                <thead>
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- Orders Tab -->
+        <section id="tab-orders" style="display: none;">
+            <h1>Ventas Recientes</h1>
+            <table id="orders-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- Newsletter Tab -->
+        <section id="tab-newsletter" style="display: none;">
+            <h1>Suscriptores</h1>
+            <table id="news-table">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Fecha Registro</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Modal for adding/editing product -->
+    <div id="product-modal" class="modal">
+        <h2 id="modal-title" style="margin-bottom: 2rem;">Nuevo Producto</h2>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="text" id="p-name" placeholder="Nombre" style="padding: 10px;">
+            <input type="text" id="p-category" placeholder="Categoría" style="padding: 10px;">
+            <input type="number" id="p-price" placeholder="Precio" style="padding: 10px;">
+            <input type="number" id="p-stock" placeholder="Stock Inicial" style="padding: 10px;">
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button id="save-product" class="btn-admin btn-primary-admin" style="flex-grow: 1;">Guardar</button>
+                <button id="close-modal" class="btn-admin" style="flex-grow: 1;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay-admin"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 4000; display: none;">
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+
+</html>
